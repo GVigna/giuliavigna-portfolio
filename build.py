@@ -6,6 +6,17 @@ the first one is the cover) and edit testo.txt. Then run:  python3 build.py
 (GitHub runs it automatically on every push, see .github/workflows/build.yml)
 """
 import html, os, re, json
+try:
+    from PIL import Image
+except ImportError:
+    Image = None
+
+
+def dims(path):
+    if not Image: return ""
+    try:
+        with Image.open(path) as im: return f' width="{im.width}" height="{im.height}"'
+    except Exception: return ""
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.join(ROOT, "progetti")
@@ -123,7 +134,7 @@ def main():
             if m.endswith(".mp4"):
                 items.append(f'<video src="{src}" autoplay muted loop playsinline></video>')
             else:
-                items.append(f'<img loading="lazy" src="{src}" alt="{esc(p["title"])}">')
+                items.append(f'<img loading="lazy" src="{src}"{dims(os.path.join(PROJ, p["folder"], m))} alt="{esc(p["title"])}">')
             if n in p["captions"]: items.append(f'<p class="cap">{esc(p["captions"][n])}</p>')
         prev_p, next_p = projects[i - 1], projects[(i + 1) % len(projects)]
         body = (f'<article class="project"><h1>{esc(p["title"])}</h1>' + (f'<div class="desc">{paras(p["desc"])}</div>' if p["desc"] else "")
